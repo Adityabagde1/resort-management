@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>THS Mystic Bloom — Deployment Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f9f6f1; color: #2a2118; line-height: 1.7; }
+  .page { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+  h1 { font-size: 2rem; margin-bottom: 0.3rem; color: #1a1208; }
+  .subtitle { color: #9c8c7a; margin-bottom: 2.5rem; font-size: 0.95rem; }
+  h2 { font-size: 1.2rem; margin: 2.5rem 0 1rem; color: #1a1208; display: flex; align-items: center; gap: 0.6rem; }
+  h2 .num { background: #b8965a; color: #fff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+  p { margin-bottom: 0.8rem; color: #4a3d30; font-size: 0.95rem; }
+  .step-box { background: #fff; border: 1px solid #e0d8cc; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.2rem; }
+  .step-box h3 { font-size: 0.9rem; font-weight: 600; color: #b8965a; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  code { background: #f2ede4; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 0.85em; color: #8b4513; }
+  pre { background: #1a1208; color: #e8dcc8; padding: 1.2rem 1.5rem; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 0.82rem; overflow-x: auto; margin: 0.8rem 0; line-height: 1.6; }
+  pre .comment { color: #8b7a5a; }
+  .tip { background: #f7f0e4; border-left: 3px solid #b8965a; padding: 1rem 1.2rem; border-radius: 0 8px 8px 0; margin: 1rem 0; font-size: 0.88rem; color: #6b5e4e; }
+  .warn { background: #fff8f0; border-left: 3px solid #e0943a; padding: 1rem 1.2rem; border-radius: 0 8px 8px 0; margin: 1rem 0; font-size: 0.88rem; color: #7a4a10; }
+  .url-box { background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 8px; padding: 1rem 1.5rem; font-family: monospace; color: #1b5e20; font-size: 0.9rem; margin: 0.8rem 0; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+  th { background: #f2ede4; padding: 0.6rem 1rem; text-align: left; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #6b5e4e; }
+  td { padding: 0.7rem 1rem; border-bottom: 1px solid #e0d8cc; color: #4a3d30; }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.7rem; font-weight: 600; }
+  .badge-green { background: #d1e7dd; color: #0f5132; }
+  .badge-orange { background: #fff3cd; color: #856404; }
+  .section-divider { border: none; border-top: 2px solid #e0d8cc; margin: 3rem 0; }
+  .file-tree { background: #1a1208; color: #e8dcc8; padding: 1.5rem; border-radius: 8px; font-family: monospace; font-size: 0.82rem; line-height: 1.8; }
+  .file-tree .dir { color: #b8965a; }
+  .file-tree .file { color: #a8c4a2; }
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .checklist li::before { content: "☐  "; color: #b8965a; font-size: 1rem; }
+  .checklist li { font-size: 0.9rem; color: #4a3d30; }
+  a { color: #b8965a; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>🌺 THS Mystic Bloom — Deploy Guide</h1>
+  <p class="subtitle">Step-by-step guide to deploy your resort website on Railway with a PostgreSQL database.</p>
+
+  <!-- FOLDER STRUCTURE -->
+  <h2><span class="num">0</span> Your Project Folder Structure</h2>
+  <p>Make sure your project folder looks exactly like this before starting:</p>
+  <div class="file-tree">
+<span class="dir">resort/</span>
+├── <span class="file">app.py</span>              ← Flask backend
+├── <span class="file">requirements.txt</span>    ← Python packages
+├── <span class="file">Procfile</span>            ← How to start the app
+├── <span class="file">railway.json</span>        ← Railway config
+├── <span class="file">schema.sql</span>          ← Database tables
+├── <span class="file">.gitignore</span>
+├── <span class="dir">templates/</span>
+│   ├── <span class="file">index.html</span>
+│   ├── <span class="file">booking.html</span>
+│   └── <span class="file">admin.html</span>
+└── <span class="dir">static/</span>
+    ├── <span class="dir">css/</span>
+    │   ├── <span class="file">style.css</span>
+    │   ├── <span class="file">booking.css</span>
+    │   └── <span class="file">admin.css</span>
+    └── <span class="dir">js/</span>
+        ├── <span class="file">main.js</span>
+        ├── <span class="file">booking.js</span>
+        └── <span class="file">admin.js</span>
+  </div>
+  <div class="tip">📦 All these files are included in the ZIP you downloaded. Just extract it and you're good.</div>
+
+  <hr class="section-divider"/>
+
+  <!-- STEP 1 — GITHUB -->
+  <h2><span class="num">1</span> Create a Free GitHub Account & Upload Your Code</h2>
+  <p>Railway deploys directly from GitHub. You need to upload your code there first.</p>
+
+  <div class="step-box">
+    <h3>A. Create GitHub Account</h3>
+    <p>Go to <a href="https://github.com" target="_blank">github.com</a> → click <strong>Sign up</strong> → use your email → verify account.</p>
+  </div>
+
+  <div class="step-box">
+    <h3>B. Create a New Repository</h3>
+    <p>1. Click the <strong>+</strong> icon (top right) → <strong>New repository</strong><br/>
+    2. Name it: <code>ths-mystic-bloom</code><br/>
+    3. Set it to <strong>Private</strong><br/>
+    4. Click <strong>Create repository</strong></p>
+  </div>
+
+  <div class="step-box">
+    <h3>C. Upload Your Files</h3>
+    <p>On the new repository page, click <strong>"uploading an existing file"</strong> link.</p>
+    <p>Drag and drop your entire <code>resort/</code> folder contents (not the folder itself, the files inside it). Then click <strong>Commit changes</strong>.</p>
+    <div class="warn">⚠️ Make sure you upload files in the correct folder structure. The <code>templates/</code> and <code>static/</code> subfolders must exist inside the repo.</div>
+  </div>
+
+  <hr class="section-divider"/>
+
+  <!-- STEP 2 — RAILWAY -->
+  <h2><span class="num">2</span> Deploy on Railway</h2>
+
+  <div class="step-box">
+    <h3>A. Sign Up for Railway</h3>
+    <p>Go to <a href="https://railway.app" target="_blank">railway.app</a> → click <strong>Login</strong> → choose <strong>Login with GitHub</strong> (same account you just made).</p>
+    <div class="tip">✅ Railway's free Hobby tier gives you $5 of usage/month — more than enough for this site.</div>
+  </div>
+
+  <div class="step-box">
+    <h3>B. Create a New Project</h3>
+    <p>1. Click <strong>New Project</strong><br/>
+    2. Select <strong>Deploy from GitHub repo</strong><br/>
+    3. Select your <code>ths-mystic-bloom</code> repository<br/>
+    4. Click <strong>Deploy Now</strong></p>
+    <p>Railway will detect it's a Python app and start building automatically.</p>
+  </div>
+
+  <div class="step-box">
+    <h3>C. Add a PostgreSQL Database</h3>
+    <p>1. In your Railway project, click <strong>+ New</strong><br/>
+    2. Choose <strong>Database → Add PostgreSQL</strong><br/>
+    3. Railway creates the database instantly and links it to your project</p>
+  </div>
+
+  <div class="step-box">
+    <h3>D. Set Environment Variables</h3>
+    <p>1. Click on your <strong>web service</strong> (the Python app)<br/>
+    2. Go to <strong>Variables</strong> tab<br/>
+    3. Click <strong>+ New Variable</strong> and add each one below:</p>
+    <table>
+      <tr><th>Variable Name</th><th>Where to find the value</th></tr>
+      <tr><td><code>DB_HOST</code></td><td>PostgreSQL service → Variables → <code>PGHOST</code></td></tr>
+      <tr><td><code>DB_PORT</code></td><td>PostgreSQL service → Variables → <code>PGPORT</code></td></tr>
+      <tr><td><code>DB_NAME</code></td><td>PostgreSQL service → Variables → <code>PGDATABASE</code></td></tr>
+      <tr><td><code>DB_USER</code></td><td>PostgreSQL service → Variables → <code>PGUSER</code></td></tr>
+      <tr><td><code>DB_PASSWORD</code></td><td>PostgreSQL service → Variables → <code>PGPASSWORD</code></td></tr>
+    </table>
+    <div class="tip">💡 Shortcut: In your web service Variables tab, click <strong>"Add Reference"</strong> and select the PostgreSQL service — Railway auto-fills all the DB variables for you!</div>
+  </div>
+
+  <hr class="section-divider"/>
+
+  <!-- STEP 3 — DATABASE SETUP -->
+  <h2><span class="num">3</span> Set Up the Database Tables</h2>
+
+  <div class="step-box">
+    <h3>Run schema.sql on Railway</h3>
+    <p>1. In Railway, click on your <strong>PostgreSQL</strong> service<br/>
+    2. Go to the <strong>Data</strong> tab<br/>
+    3. Click <strong>Query</strong> (the SQL editor)<br/>
+    4. Open your <code>schema.sql</code> file in Notepad/TextEdit<br/>
+    5. Copy all the contents → paste into the Railway SQL editor<br/>
+    6. Click <strong>Run Query</strong></p>
+    <p>This creates all tables and adds sample data (5 demo bookings).</p>
+  </div>
+
+  <hr class="section-divider"/>
+
+  <!-- STEP 4 — LIVE URL -->
+  <h2><span class="num">4</span> Get Your Live URL</h2>
+
+  <div class="step-box">
+    <h3>Generate a Public Domain</h3>
+    <p>1. Click on your <strong>web service</strong> in Railway<br/>
+    2. Go to <strong>Settings</strong> tab<br/>
+    3. Under <strong>Networking</strong>, click <strong>Generate Domain</strong><br/>
+    4. Railway gives you a URL like:</p>
+    <div class="url-box">https://ths-mystic-bloom-production.up.railway.app</div>
+    <p>Your site is now live! 🎉</p>
+  </div>
+
+  <hr class="section-divider"/>
+
+  <!-- YOUR PAGES -->
+  <h2><span class="num">5</span> Your Website Pages</h2>
+  <table>
+    <tr><th>Page</th><th>URL</th><th>What it does</th></tr>
+    <tr><td>Home</td><td><code>/</code></td><td>Luxury landing page</td></tr>
+    <tr><td>Booking</td><td><code>/booking</code></td><td>Guest booking form with price calculator</td></tr>
+    <tr><td>Admin</td><td><code>/admin</code></td><td>Dashboard to manage all bookings</td></tr>
+    <tr><td>Health Check</td><td><code>/api/health</code></td><td>Check if DB is connected</td></tr>
+  </table>
+
+  <hr class="section-divider"/>
+
+  <!-- CUSTOM DOMAIN -->
+  <h2><span class="num">6</span> (Optional) Add Your Own Domain</h2>
+  <p>If you have a domain like <code>thsmysticbloom.com</code>:</p>
+  <div class="step-box">
+    <p>1. Railway → your service → <strong>Settings → Custom Domain</strong> → enter your domain<br/>
+    2. Railway shows you a <strong>CNAME record</strong> to add<br/>
+    3. Go to your domain registrar (GoDaddy, Namecheap, etc.)<br/>
+    4. Add the CNAME record they show you<br/>
+    5. Wait 10–30 minutes → your domain is live with SSL!</p>
+  </div>
+
+  <hr class="section-divider"/>
+
+  <!-- CHECKLIST -->
+  <h2><span class="num">7</span> Pre-Launch Checklist</h2>
+  <ul class="checklist">
+    <li>GitHub repo created and files uploaded</li>
+    <li>Railway project created and linked to GitHub</li>
+    <li>PostgreSQL database added in Railway</li>
+    <li>All 5 DB environment variables set</li>
+    <li>schema.sql run in Railway SQL editor</li>
+    <li>Public domain generated</li>
+    <li>Visit <code>/api/health</code> — should say <code>"database": "connected"</code></li>
+    <li>Test booking form works end to end</li>
+    <li>Check admin dashboard at <code>/admin</code></li>
+  </ul>
+
+  <hr class="section-divider"/>
+
+  <!-- TROUBLESHOOTING -->
+  <h2>🛠 Troubleshooting</h2>
+
+  <div class="step-box">
+    <h3>App crashes / won't start</h3>
+    <p>→ Check Railway <strong>Deployments → Logs</strong>. Look for red error lines. Usually it's a missing environment variable.</p>
+  </div>
+  <div class="step-box">
+    <h3><code>/api/health</code> shows database: disconnected</h3>
+    <p>→ Your DB environment variables are wrong. Double-check all 5 variables match exactly what Railway's PostgreSQL service shows.</p>
+  </div>
+  <div class="step-box">
+    <h3>Bookings not saving</h3>
+    <p>→ You probably haven't run <code>schema.sql</code> yet. Go to Railway → PostgreSQL → Data → Query and run the schema file.</p>
+  </div>
+  <div class="step-box">
+    <h3>Site shows old version after editing files</h3>
+    <p>→ Push to GitHub again. Railway auto-redeploys on every GitHub push within ~2 minutes.</p>
+  </div>
+
+  <hr class="section-divider"/>
+
+  <div class="tip" style="font-size:0.9rem; padding: 1.2rem 1.5rem;">
+    <strong>🔒 Security note:</strong> The admin dashboard at <code>/admin</code> has no password right now — anyone with the URL can access it. Before going live, consider adding a simple password or restricting access. You can ask Claude to add login protection to <code>app.py</code>.
+  </div>
+
+</div>
+</body>
+</html>
